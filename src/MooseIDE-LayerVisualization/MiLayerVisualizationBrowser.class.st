@@ -48,8 +48,7 @@ MiLayerVisualizationBrowser class >> title [
 
 { #category : 'testing' }
 MiLayerVisualizationBrowser >> canFollowEntity: anObject [
-
-	^ anObject isMooseObject
+	^ (self visualizationModelClassFor: anObject) notNil
 ]
 
 { #category : 'layout' }
@@ -62,19 +61,11 @@ MiLayerVisualizationBrowser >> defaultLayout [
 
 { #category : 'actions' }
 MiLayerVisualizationBrowser >> followEntity: anEntity [
-
-	| mooseModel modelClass |
-	super followEntity: anEntity.
-	mooseModel := anEntity isMooseModel
-		              ifTrue: [ anEntity ]
-		              ifFalse: [ anEntity mooseModel ].
-
-	modelClass := MiLayerVisualizationModel findModelApplicableTo:
-		              mooseModel.
+	| modelClass |
+	modelClass := self visualizationModelClassFor: anEntity.
 	modelClass ifNil: [ ^ self ].
-	specModel := modelClass new
-		             browser: self;
-		             yourself.
+	super followEntity: anEntity.
+	specModel := modelClass new browser: self; yourself.
 	specModel followEntity: anEntity
 ]
 
@@ -100,4 +91,13 @@ MiLayerVisualizationBrowser >> miSelectedItem [
 MiLayerVisualizationBrowser >> runVisualization [
 
 	visualization run
+]
+
+{ #category : 'testing' }
+MiLayerVisualizationBrowser >> visualizationModelClassFor: anObject [
+	| model |
+	anObject isMooseObject ifFalse: [ ^ nil ].
+	model := anObject isMooseModel ifTrue: [ anObject ] ifFalse: [ anObject mooseModel ].
+	model ifNil: [ ^ nil ].
+	^ MiLayerVisualizationModel findModelApplicableTo: model
 ]
