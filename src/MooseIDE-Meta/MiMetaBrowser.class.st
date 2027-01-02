@@ -3,6 +3,7 @@ Class {
 	#superclass : #MiAbstractBrowser,
 	#instVars : [
 		'commentNoteBook',
+		'propertiesNotebook',
 		'entities',
 		'map',
 		'propertiesRelationsTable',
@@ -134,7 +135,7 @@ MiMetaBrowser >> initializeLayout [
 	left := SpPanedLayout newTopToBottom
 		        add: (SpPanedLayout newLeftToRight
 				         add: entities;
-				         add: properties;
+				         add: propertiesNotebook;
 				         yourself);
 		        add: map;
 		        yourself.
@@ -167,7 +168,7 @@ MiMetaBrowser >> initializePresenters [
 { #category : #initialization }
 MiMetaBrowser >> initializeProperties [
 
-	properties := self newNotebook.
+	propertiesNotebook := self newNotebook.
 	propertiesRelationsTable := self newTable
 		                            addColumn:
 			                            (SpImageTableColumn
@@ -192,7 +193,7 @@ MiMetaBrowser >> initializeProperties [
 		self updateCommentOf: property ].
 	propertiesPropertiesTable whenSelectedDo: [ :property | 
 		self updateCommentOf: property ].
-	properties
+	propertiesNotebook
 		addPageTitle: 'Relations' provider: [ propertiesRelationsTable ];
 		addPageTitle: 'Properties' provider: [ propertiesPropertiesTable ]
 ]
@@ -209,7 +210,7 @@ MiMetaBrowser >> selected: anEntity [
 	specModel selected: anEntity.
 	self updateCommentOf: anEntity.
 	self updateProperty.
-	self window updateToolbar
+	self updateToolbar
 ]
 
 { #category : #initialization }
